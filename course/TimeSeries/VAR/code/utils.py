@@ -54,6 +54,55 @@ def display_matrix(matrix_text, fontsize=28, figsize=(8, 2.8)):
     plt.close(fig)
 
 
+def display_matrix_product(matrix, vector, row_labels,
+                           matrix_label=r"$A_1$", vector_label=r"$e_{DXY}$",
+                           result_label=r"$IRF(1)$", fontsize=18, figsize=(19, 4)):
+    """Display a matrix times a column vector, with its result, as one image."""
+    result = matrix @ vector  # Calculate before rounding the displayed values.
+    rows, columns = matrix.shape
+    vector_x = columns + 1.5
+    result_x = columns + 3.9
+    middle_y = (rows - 1) / 2
+
+    fig, ax = plt.subplots(figsize=figsize)
+    fig.patch.set_alpha(0)
+    ax.axis("off")
+    ax.set_xlim(-1, columns + 6.2)
+    ax.set_ylim(-0.8, rows + 0.8)
+
+    def brackets(left, right):
+        top, bottom = rows - 0.45, -0.55
+        ax.plot([left + 0.12, left, left, left + 0.12],
+                [top, top, bottom, bottom], color="black", linewidth=1.5)
+        ax.plot([right - 0.12, right, right, right - 0.12],
+                [top, top, bottom, bottom], color="black", linewidth=1.5)
+
+    brackets(-0.6, columns - 0.4)
+    brackets(vector_x - 0.6, vector_x + 0.6)
+    brackets(result_x - 0.6, result_x + 0.6)
+
+    for i in range(rows):
+        y = rows - 1 - i
+        entries = list(enumerate(matrix[i])) + [(vector_x, vector[i]), (result_x, result[i])]
+        for x, value in entries:
+            number = f"{value:.3f}"
+            if number == "-0.000":
+                number = "0.000"
+            ax.text(x, y, number, ha="center", va="center",
+                    fontsize=fontsize, family="DejaVu Sans Mono")
+        ax.text(result_x + 0.9, y, row_labels[i], va="center", fontsize=fontsize)
+
+    for x, symbol in [(columns + 0.3, "×"), (columns + 2.7, "=")]:
+        ax.text(x, middle_y, symbol, ha="center", va="center", fontsize=fontsize + 6)
+    for x, label in [((columns - 1) / 2, matrix_label),
+                     (vector_x, vector_label), (result_x, result_label)]:
+        ax.text(x, rows + 0.1, label, ha="center", va="center", fontsize=fontsize + 3)
+
+    fig.tight_layout()
+    display(fig)
+    plt.close(fig)
+
+
 def display_colored_matrix(lines, red_lines=(), fontsize=18, figsize=(18, 3.2)):
     """Display a multiline matrix image with selected rows in red."""
     fig = plt.figure(figsize=figsize)
